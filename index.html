@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大富翁線上遊戲｜免費台灣版大富翁，免下載、免註冊</title>
+<meta name="description" content="免費線上大富翁，台灣縣市主題棋盤：台北、高雄、台南、花蓮、墾丁等 26 格。可 1～4 人同機輪流玩或與電腦對戰，買地、升級、收租、抽機會與命運卡，打開網頁就能玩。">
+<meta name="keywords" content="大富翁,線上大富翁,免費大富翁,台灣大富翁,網頁遊戲,桌遊">
+<link rel="canonical" href="https://YOUR-DOMAIN/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="大富翁線上遊戲｜免費台灣版">
+<meta property="og:description" content="台灣縣市主題大富翁，免下載、免註冊，可與電腦或朋友輪流遊玩。">
+<meta property="og:url" content="https://YOUR-DOMAIN/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="https://YOUR-DOMAIN/board.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://YOUR-DOMAIN/board.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎲%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"大富翁線上遊戲","url":"https://YOUR-DOMAIN/","applicationCategory":"GameApplication","operatingSystem":"任何支援瀏覽器的裝置","inLanguage":"zh-Hant","description":"台灣縣市主題的免費線上大富翁，可與電腦或朋友輪流遊玩。","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"這個大富翁需要下載或註冊嗎？","acceptedAnswer":{"@type":"Answer","text":"不需要，打開網頁即可遊玩，免費且沒有帳號。"}},
+{"@type":"Question","name":"可以和朋友連線玩嗎？","acceptedAnswer":{"@type":"Answer","text":"目前是同一個畫面輪流操作的模式，不支援各自用手機連線。"}},
+{"@type":"Question","name":"怎麼獲勝？","acceptedAnswer":{"@type":"Answer","text":"其他玩家都破產即獲勝；若超過 40 輪，則以現金加地產的總資產最多者獲勝。"}}]}
+</script>
+<style>
+:root{--bg:#f4f1ea;--fg:#222;--panel:#ffffffcc;--line:#333;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d2230;--fg:#eee;--panel:#2a3045cc;--line:#111}}
+:root[data-theme="dark"]{--bg:#1d2230;--fg:#eee;--panel:#2a3045cc;--line:#111}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;display:flex;justify-content:center;padding:8px}
+#wrap{width:min(100%,920px)}
+#dice{font-size:clamp(20px,4vw,34px);letter-spacing:.2em}
+#msg{font-size:clamp(12px,2vw,16px);text-align:center;min-height:2.4em;font-weight:700}
+#actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:40px}
+button,select{font:inherit;font-size:clamp(13px,2.2vw,17px);padding:7px 14px;border-radius:8px;border:2px solid #333;background:#ffd24d;color:#222;cursor:pointer;font-weight:700}
+button:hover{background:#ffe27d}
+#log{width:100%;flex:1;min-height:0;max-height:20vh;overflow:auto;background:#ffffffaa;border-radius:6px;font-size:clamp(10px,1.6vw,13px);padding:4px 6px;margin-top:4px}
+#players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px}
+.pl{background:var(--panel);border-left:6px solid;border-radius:6px;padding:5px 8px;font-size:14px}
+.pl.me{box-shadow:0 0 0 2px #ff0}
+.pl.dead{opacity:.4;text-decoration:line-through}
+.info{margin-top:16px;background:var(--panel);border-radius:10px;padding:8px 18px 14px;line-height:1.7;font-size:15px}.info h1{font-size:22px}.info h2{font-size:18px;margin-bottom:4px}.info h3{font-size:15px;margin:10px 0 0}.info p{margin:2px 0}#setup{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:5}
+#setup div{background:var(--bg);padding:22px;border-radius:12px;text-align:center;display:flex;flex-direction:column;gap:12px}
+#board{position:relative;aspect-ratio:900/870;background:url(board.jpg) center/100% 100% no-repeat #fdf1d8;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px #0006}
+.cell{position:absolute}
+.cell.cur{outline:4px solid #ff0;outline-offset:-4px;background:#ffff0030}
+.own{position:absolute;left:4%;right:4%;bottom:3%;height:15%;border-radius:4px;color:#fff;font-size:clamp(9px,1.9vw,15px);font-weight:700;text-align:center;line-height:1.9;border:2px solid #fff;display:flex;align-items:center;justify-content:center}
+.tok{position:absolute;left:0;right:0;bottom:22%;display:flex;gap:2px;justify-content:center;flex-wrap:wrap}
+.tok i{width:clamp(12px,3vw,26px);height:clamp(12px,3vw,26px);border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px #000a;display:block}
+#panel{margin-top:8px;background:var(--panel);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#log{width:100%;max-height:22vh;overflow:auto;background:#ffffffcc;color:#222;border-radius:6px;font-size:13px;padding:4px 8px}
+.info img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="board" role="img" aria-label="大富翁棋盤"></div>
+<div id="panel"><div id="dice"></div><div id="msg"></div><div id="actions"></div><div id="log"></div></div>
+<div id="players"></div>
+
+<main class="info">
+<h1>大富翁線上遊戲（台灣版）</h1>
+<p>這是一款免費的網頁大富翁，棋盤以台灣各地為主題，包含台北車站、高雄、台中、花蓮、墾丁、台南、宜蘭、新竹、彰化、屏東、台東、嘉義等共 26 格。不需要下載或註冊，用電腦、手機或平板打開網頁就能玩。</p>
+<h2>玩法規則</h2>
+<ul>
+<li>2～4 位玩家，起始資金 15000 元，可選擇真人或電腦玩家。</li>
+<li>輪流擲兩顆骰子前進，經過或停在起點可領 2000 元。</li>
+<li>停在無主的城市可以購買；停在自己的城市可花房價一半升級，最高 3 級。</li>
+<li>停在別人的城市要付租金：房價的 30%，每升一級再加 60%。</li>
+<li>稅務局、所得稅要繳稅；「前往監獄」會停留一回合。</li>
+<li>「機會」與「命運」格會抽卡，可能獲得獎金、被罰款或移動位置。</li>
+<li>現金低於 0 就破產。最後剩下的人獲勝；超過 40 輪則比現金加地產的總資產。</li>
+</ul>
+<h2>機會與命運卡一覽</h2>
+<img src="cards.jpg" alt="大富翁機會卡與命運卡內容：獲得獎金、支付罰款、前進車站、出國旅行、回到起點等" loading="lazy" width="422" height="888">
+<h2>常見問題</h2>
+<h3>需要下載或註冊嗎？</h3><p>不需要，打開網頁就能玩，完全免費。</p>
+<h3>可以和朋友連線玩嗎？</h3><p>目前是同一個畫面輪流操作，不支援各自用手機連線。</p>
+<h3>可以只和電腦對戰嗎？</h3><p>可以，開始時把真人人數設為 1，其餘會由電腦自動操作；設為 0 則是電腦之間自動對戰。</p>
+</main>
+</div>
+<noscript><p style="padding:16px">此遊戲需要啟用瀏覽器的 JavaScript 才能遊玩。</p></noscript>
+<div id="setup"><div>
+<h2 style="margin:0">🎲 大富翁</h2>
+<label>總玩家人數 <select id="nSel"><option>2</option><option selected>3</option><option>4</option></select></label>
+<label>真人人數 <select id="hSel"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<button id="go">開始遊戲</button>
+<small>起始資金 15000，經過起點領 2000</small>
+</div></div>
+<script>
+const CELLS=[["起點","start",0,"#FDF1D8"],["台北車站","prop",4000,"#D9C2F0"],["機會","chance",0,"#BFE0FA"],["高雄","prop",4000,"#BFE3B4"],["稅務局","tax",1000,"#FDF1D8"],["命運","fate",0,"#FFD58A"],["台中","prop",4000,"#BFE3B4"],["前往監獄","jail",0,"#FDF1D8"],["花蓮","prop",3000,"#F9B5CB"],["機會","chance",0,"#BFE0FA"],["墾丁","prop",3000,"#BFE3B4"],["所得稅","tax",2000,"#FDF1D8"],["台南","prop",3000,"#D9C2F0"],["GO","free",0,"#FDF1D8"],["宜蘭","prop",2000,"#D9C2F0"],["命運","fate",0,"#FFD58A"],["機會","chance",0,"#BFE0FA"],["新竹","prop",2000,"#BFE0FA"],["稅務局","tax",1000,"#FDF1D8"],["彰化","prop",2000,"#C6CBF2"],["前往監獄","jail",0,"#FDF1D8"],["屏東","prop",3000,"#BFE3B4"],["命運","fate",0,"#FFD58A"],["台東","prop",3000,"#BFE3B4"],["機會","chance",0,"#BFE0FA"],["嘉義","prop",3000,"#BFE3B4"]];
+const N=26,START=15000,PASS=2000,MAXL=3,MAXR=40;
+const ICON={start:"➡️",chance:"❓",fate:"⭐",jail:"🚓",free:"⬅️GO",tax:"💰"};
+const CHANCE=[["前進到最近的車站。",["station"]],["獲得 1000 元。",["gain",1000]],["支付 1000 元給銀行。",["pay",1000]],["前進三格。",["fwd",3]],["回到起點。",["start"]],["抽一次命運卡。",["fate"]]];
+const FATE=[["意外之財！獲得 2000 元。",["gain",2000]],["不小心跌倒，支付 1000 元。",["pay",1000]],["工作升遷，獲得 1500 元。",["gain",1500]],["出國旅行，前進到機場（高雄）。",["goto",3]],["家裡有事，回到起點。",["start"]],["恭喜中獎！獲得 3000 元。",["gain",3000]]];
+const COLORS=["#e53935","#1e88e5","#43a047","#fb8c00"];
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let players=[],owner={},level={},cur=0,dice=[1,1];
+
+function xy(i){if(i<=7)return[i,0];if(i<=12)return[7,i-7];if(i<=20)return[7-(i-13),6];return[0,6-(i-20)]}
+const XS=[4,151,252,353,454,555,656,757,895],YS=[4,157,268,378,489,600,711,864];
+function build(){
+  const b=$("board");b.innerHTML="";
+  CELLS.forEach((c,i)=>{const[x,y]=xy(i);const d=document.createElement("div");d.className="cell";d.id="c"+i;d.title=c[0];
+    d.style.left=XS[x]/9+"%";d.style.top=YS[y]/8.7+"%";d.style.width=(XS[x+1]-XS[x])/9+"%";d.style.height=(YS[y+1]-YS[y])/8.7+"%";b.appendChild(d)});
+}
+function render(){
+  CELLS.forEach((c,i)=>{
+    const d=$("c"+i);let h="";
+    if(i in owner)h+='<div class="own" style="background:'+owner[i].color+'">'+(level[i]?"★".repeat(level[i]):"擁有")+"</div>";
+    const here=players.filter(p=>p.alive&&p.pos===i);
+    if(here.length)h+='<div class="tok">'+here.map(p=>'<i style="background:'+p.color+'"></i>').join("")+"</div>";
+    d.innerHTML=h;d.classList.toggle("cur",!!players[cur]&&players[cur].pos===i);
+  });
+  $("dice").textContent="🎲 "+dice[0]+"  🎲 "+dice[1];
+  $("players").innerHTML=players.map((p,i)=>'<div class="pl'+(i===cur?" me":"")+(p.alive?"":" dead")+'" style="border-color:'+p.color+'"><b>'+p.name+'</b><br>💵 '+p.money+"　🏠 "+Object.values(owner).filter(o=>o===p).length+"</div>").join("");
+}
+function log(s){const l=$("log");l.innerHTML+=s+"<br>";l.scrollTop=l.scrollHeight}
+function msg(s){$("msg").textContent=s}
+function ask(opts){ // 顯示按鈕，回傳被按下的值
+  return new Promise(res=>{
+    const a=$("actions");a.innerHTML="";
+    opts.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{a.innerHTML="";res(v)};a.appendChild(b)});
+  });
+}
+function rent(i){return Math.round(CELLS[i][2]*0.3*(1+0.6*level[i])/100)*100}
+function assets(p){let t=p.money;for(const k in owner)if(owner[k]===p)t+=CELLS[k][2]+level[k]*(CELLS[k][2]>>1);return t}
+function pay(p,a,to){p.money-=a;if(to)to.money+=a;if(p.money<0){p.alive=false;log("💥 "+p.name+" 破產了！");for(const k in owner)if(owner[k]===p){delete owner[k];delete level[k]}}}
+async function move(p,n){
+  for(let s=0;s<n;s++){p.pos=(p.pos+1)%N;if(p.pos===0){p.money+=PASS;log(p.name+" 經過起點，領 "+PASS+" 元")}render();await sleep(170)}
+}
+async function card(p,kind){
+  const[t,e]=(kind==="chance"?CHANCE:FATE)[Math.floor(Math.random()*6)];
+  const title=kind==="chance"?"機會":"命運";
+  msg("【"+title+"】"+t);log("【"+title+"】"+t);await sleep(p.ai?1100:1600);
+  if(e[0]==="gain")p.money+=e[1];
+  else if(e[0]==="pay")pay(p,e[1]);
+  else if(e[0]==="fwd"){await move(p,e[1]);await land(p)}
+  else if(e[0]==="station"){await move(p,((1-p.pos+N)%N)||N);await land(p)}
+  else if(e[0]==="goto"){await move(p,((e[1]-p.pos+N)%N)||N);await land(p)}
+  else if(e[0]==="start"){p.pos=0;p.money+=PASS}
+  else if(e[0]==="fate")await card(p,"fate");
+}
+async function land(p){
+  const i=p.pos,[n,k,v]=CELLS[i];render();
+  if(k==="prop"){
+    if(!(i in owner)){
+      if(p.money>=v){
+        const yes=p.ai?p.money-v>=2500:await ask([["購買 "+n+"（"+v+"）",true],["不買",false]]);
+        if(yes){p.money-=v;owner[i]=p;level[i]=0;log(p.name+" 買下「"+n+"」")}
+      }else msg("現金不足，無法購買")
+    }else if(owner[i]===p){
+      const c=v>>1;
+      if(level[i]<MAXL&&p.money>=c){
+        const yes=p.ai?p.money-c>=2500:await ask([["升級 "+n+"（"+c+"）",true],["不升級",false]]);
+        if(yes){p.money-=c;level[i]++;log(p.name+" 把「"+n+"」升到 "+level[i]+" 級")}
+      }
+    }else{const r=rent(i);msg("付租金 "+r+" 給 "+owner[i].name);log(p.name+" 付租金 "+r+" 給 "+owner[i].name);pay(p,r,owner[i]);await sleep(900)}
+  }else if(k==="tax"){msg("繳稅 "+v);log(p.name+" 繳稅 "+v);pay(p,v);await sleep(800)}
+  else if(k==="jail"){p.skip=1;msg("被送進監獄，下回合停留");log(p.name+" 進監獄");await sleep(900)}
+  else if(k==="chance"||k==="fate")await card(p,k);
+  render();
+}
+async function turn(p){
+  render();msg("輪到 "+p.name);
+  if(p.skip>0){p.skip--;msg(p.name+" 在監獄，停留一回合");log(p.name+" 停留一回合");await sleep(1000);return}
+  if(p.ai)await sleep(700);else await ask([["🎲 擲骰子",1]]);
+  for(let k=0;k<8;k++){dice=[1+Math.random()*6|0,1+Math.random()*6|0];render();await sleep(60)}
+  log(p.name+" 擲出 "+dice[0]+"+"+dice[1]+"="+(dice[0]+dice[1]));
+  await move(p,dice[0]+dice[1]);
+  await land(p);
+  if(!p.ai&&p.alive){await ask([["結束回合",1]])}
+}
+async function main(n,h){
+  for(let i=0;i<n;i++)players.push({name:(i<h?"玩家":"電腦")+(i+1),ai:i>=h,color:COLORS[i],money:START,pos:0,skip:0,alive:true});
+  build();render();log("遊戲開始！");
+  let rounds=0;
+  while(true){
+    const alive=players.filter(p=>p.alive);
+    if(alive.length===1||rounds>=MAXR){
+      const best=alive.reduce((a,b)=>assets(b)>assets(a)?b:a);
+      msg("🏆 "+best.name+" 獲勝！");
+      log(rounds>=MAXR?"已達 "+MAXR+" 輪，依總資產結算："+alive.map(p=>p.name+" "+assets(p)).join("、"):best.name+" 是最後的贏家");
+      await ask([["再玩一次",1]]);location.reload();return;
+    }
+    const p=players[cur];
+    if(p.alive)await turn(p);
+    cur=(cur+1)%players.length;
+    if(cur===0)rounds++;
+  }
+}
+$("go").onclick=()=>{const n=+$("nSel").value,h=Math.min(+$("hSel").value,n);$("setup").remove();main(n,h)};
+</script>
+</body>
+</html>

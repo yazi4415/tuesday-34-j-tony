@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大富翁線上遊戲｜免費台灣版大富翁，免下載、免註冊</title>
+<meta name="description" content="免費線上大富翁，台灣縣市主題棋盤：台北、高雄、台南、花蓮、墾丁等 26 格。可 1～4 人同機輪流玩或與電腦對戰，買地、升級、收租、抽機會與命運卡，打開網頁就能玩。">
+<meta name="keywords" content="大富翁,線上大富翁,免費大富翁,台灣大富翁,網頁遊戲,桌遊">
+<link rel="canonical" href="https://YOUR-DOMAIN/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="大富翁線上遊戲｜免費台灣版">
+<meta property="og:description" content="台灣縣市主題大富翁，免下載、免註冊，可與電腦或朋友輪流遊玩。">
+<meta property="og:url" content="https://YOUR-DOMAIN/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="https://YOUR-DOMAIN/board.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://YOUR-DOMAIN/board.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎲%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"大富翁線上遊戲","url":"https://YOUR-DOMAIN/","applicationCategory":"GameApplication","operatingSystem":"任何支援瀏覽器的裝置","inLanguage":"zh-Hant","description":"台灣縣市主題的免費線上大富翁，可與電腦或朋友輪流遊玩。","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"這個大富翁需要下載或註冊嗎？","acceptedAnswer":{"@type":"Answer","text":"不需要，打開網頁即可遊玩，免費且沒有帳號。"}},
+{"@type":"Question","name":"可以和朋友連線玩嗎？","acceptedAnswer":{"@type":"Answer","text":"目前是同一個畫面輪流操作的模式，不支援各自用手機連線。"}},
+{"@type":"Question","name":"怎麼獲勝？","acceptedAnswer":{"@type":"Answer","text":"其他玩家都破產即獲勝；若超過 40 輪，則以現金加地產的總資產最多者獲勝。"}}]}
+</script>
+<style>
+:root{--bg:#f4f1ea;--fg:#222;--panel:#ffffffcc;--line:#333;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d2230;--fg:#eee;--panel:#2a3045cc;--line:#111}}
+:root[data-theme="dark"]{--bg:#1d2230;--fg:#eee;--panel:#2a3045cc;--line:#111}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;display:flex;justify-content:center;padding:8px}
+#wrap{width:min(100%,920px)}
+#dice{font-size:clamp(20px,4vw,34px);letter-spacing:.2em}
+#msg{font-size:clamp(12px,2vw,16px);text-align:center;min-height:2.4em;font-weight:700}
+#actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:40px}
+button,select{font:inherit;font-size:clamp(13px,2.2vw,17px);padding:7px 14px;border-radius:8px;border:2px solid #333;background:#ffd24d;color:#222;cursor:pointer;font-weight:700}
+button:hover{background:#ffe27d}
+#log{width:100%;flex:1;min-height:0;max-height:20vh;overflow:auto;background:#ffffffaa;border-radius:6px;font-size:clamp(10px,1.6vw,13px);padding:4px 6px;margin-top:4px}
+#players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px}
+.pl{background:var(--panel);border-left:6px solid;border-radius:6px;padding:5px 8px;font-size:14px}
+.pl.me{box-shadow:0 0 0 2px #ff0}
+.pl.dead{opacity:.4;text-decoration:line-through}
+.info{margin-top:16px;background:var(--panel);border-radius:10px;padding:8px 18px 14px;line-height:1.7;font-size:15px}.info h1{font-size:22px}.info h2{font-size:18px;margin-bottom:4px}.info h3{font-size:15px;margin:10px 0 0}.info p{margin:2px 0}#setup{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:5}
+#setup div{background:var(--bg);padding:22px;border-radius:12px;text-align:center;display:flex;flex-direction:column;gap:12px}
+#board{position:relative;aspect-ratio:900/870;background:linear-gradient(#8fd0f5,#e8f6ff);border-radius:8px;overflow:hidden;box-shadow:0 2px 10px #0006}
+.cell{position:absolute}
+.cell.cur{outline:4px solid #ff0;outline-offset:-4px;background:#ffff0030}
+.own{position:absolute;left:4%;right:4%;bottom:3%;height:15%;border-radius:4px;color:#fff;font-size:clamp(9px,1.9vw,15px);font-weight:700;text-align:center;line-height:1.9;border:2px solid #fff;display:flex;align-items:center;justify-content:center}
+.tok{position:absolute;left:0;right:0;bottom:22%;display:flex;gap:2px;justify-content:center;flex-wrap:wrap}
+.tok i{width:clamp(12px,3vw,26px);height:clamp(12px,3vw,26px);border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px #000a;display:block}
+#panel{margin-top:8px;background:var(--panel);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#log{width:100%;max-height:22vh;overflow:auto;background:#ffffffcc;color:#222;border-radius:6px;font-size:13px;padding:4px 8px}
+.info img{max-width:100%;border-radius:8px}
+#bw{position:relative}
+#m3{position:absolute;left:16.78%;top:18.05%;width:67.33%;height:63.68%;display:none;z-index:6}
+.mbox{height:100%;background:linear-gradient(#e8f6ff,#bfe6ff);color:#123;border:3px solid #f5b700;border-radius:14px;padding:6px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-shadow:0 6px 24px #0008;overflow:hidden}
+.mbox h3{margin:0;font-size:clamp(14px,2.6vw,22px)}
+.mbox canvas{width:100%;height:0;flex:1;object-fit:contain}
+.mbox p{margin:0;font-size:clamp(11px,1.8vw,15px);min-height:1.2em}
+#cardArea{flex:1;min-height:0;width:100%;display:none;align-items:center;justify-content:center;perspective:900px}
+.cdw{position:relative;width:clamp(110px,30%,190px);aspect-ratio:3/4;flex:none;transform-style:preserve-3d}
+.cd{position:absolute;inset:0;border-radius:12px;background:var(--cc);border:4px solid #fff;box-shadow:0 3px 10px #0006;transform-style:preserve-3d}
+#cdTop{transition:transform .32s ease;background:none;border:none;box-shadow:none}
+#cdTop.pull{transform:translateY(-6%) scale(1.18)}
+#cdTop.pull.sq{transform:translateY(-6%) scale(1.18) scaleX(0)}
+#cdTop.shown .face.front{display:flex}
+#cdTop.shown .face.back{display:none}
+.face{position:absolute;inset:0;border-radius:12px;box-shadow:0 3px 10px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}
+.face.back{border:4px solid #fff;background:var(--cc);color:#fff;font-size:clamp(36px,9vw,80px);font-weight:900}
+.face.front{display:none;background:#fff;color:#222;font-size:clamp(12px,2.2vw,18px);font-weight:700;border:4px solid var(--cc)}
+.face.front b{color:var(--cc);font-size:1.3em;margin-bottom:6px}
+@keyframes shufA{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-30%) rotate(-9deg)}50%{transform:translateX(22%) rotate(7deg)}75%{transform:translateX(-12%) rotate(-3deg)}}
+.shuf .c1{animation:shufA .5s ease-in-out 3}
+.shuf .c2{animation:shufA .5s .1s ease-in-out 3 reverse}
+.shuf #cdTop{animation:shufA .5s .2s ease-in-out 3}
+#g3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}body{display:block;padding:0}
+#wrap{width:min(100%,920px);margin:0 auto;padding:8px}
+#stage{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#8fd0f5;color:var(--fg)}
+#board{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;box-shadow:none;background:linear-gradient(#7ec8f0,#dff3ff)}
+#players{position:absolute;left:8px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:5px;margin:0;width:176px;z-index:3;pointer-events:none}
+.pl{font-size:13px;padding:4px 8px;backdrop-filter:blur(4px)}
+#tools{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:4;display:flex;gap:6px;align-items:center;background:var(--panel);padding:4px 8px;border-radius:8px;font-size:13px}
+#tools button{padding:3px 10px;font-size:13px}
+#log{position:absolute;left:8px;bottom:8px;width:min(260px,40vw);height:92px;max-height:none;z-index:3;margin:0;font-size:12px}
+#dock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel);padding:8px 14px;border-radius:14px;backdrop-filter:blur(6px);max-width:min(92vw,520px);text-align:center}
+#dock #dice{font-size:16px;letter-spacing:.08em}
+#dock #msg{font-size:14px;font-weight:700;min-height:1.3em}
+#m3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,360px);height:min(64%,440px);z-index:7}
+@media (max-width:700px){#log{display:none}#players{width:150px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<div id="stage">
+<div id="board" role="img" aria-label="大富翁 3D 棋盤"></div>
+<div id="players"></div>
+<div id="tools"><label><input type="checkbox" id="t3d" checked> 🎥 景點特寫</label><button id="rv">↺ 視角</button></div>
+<div id="log"></div>
+<div id="dock"><div id="dice"></div><div id="msg"></div><div id="actions"></div></div>
+<div id="m3"><div class="mbox"><h3 id="mt"></h3>
+<div id="cardArea"><div class="cdw" id="cdw"><div class="cd c1"></div><div class="cd c2"></div><div class="cd" id="cdTop"><div class="face back" id="cdBack">?</div><div class="face front"><b id="cdTitle"></b><span id="cdText"></span></div></div></div></div>
+<p id="ms"></p><button id="mok">繼續</button></div></div>
+</div>
+<div id="wrap">
+<main class="info">
+<h1>大富翁線上遊戲（台灣版）</h1>
+<p>這是一款免費的網頁大富翁，棋盤以台灣各地為主題，包含台北車站、高雄、台中、花蓮、墾丁、台南、宜蘭、新竹、彰化、屏東、台東、嘉義等共 26 格。不需要下載或註冊，用電腦、手機或平板打開網頁就能玩。</p>
+<h2>玩法規則</h2>
+<ul>
+<li>2～4 位玩家，起始資金 15000 元，可選擇真人或電腦玩家。</li>
+<li>輪流擲兩顆骰子前進，經過或停在起點可領 2000 元。</li>
+<li>停在無主的城市可以購買；停在自己的城市可花房價一半升級，最高 3 級。</li>
+<li>停在別人的城市要付租金：房價的 30%，每升一級再加 60%。</li>
+<li>稅務局、所得稅要繳稅；「前往監獄」會停留一回合。</li>
+<li>「機會」與「命運」格會抽卡，可能獲得獎金、被罰款或移動位置。</li>
+<li>現金低於 0 就破產。最後剩下的人獲勝；超過 40 輪則比現金加地產的總資產。</li>
+</ul>
+<h2>機會與命運卡一覽</h2>
+<img src="cards.jpg" alt="大富翁機會卡與命運卡內容：獲得獎金、支付罰款、前進車站、出國旅行、回到起點等" loading="lazy" width="422" height="888">
+<h2>常見問題</h2>
+<h3>需要下載或註冊嗎？</h3><p>不需要，打開網頁就能玩，完全免費。</p>
+<h3>可以和朋友連線玩嗎？</h3><p>目前是同一個畫面輪流操作，不支援各自用手機連線。</p>
+<h3>可以只和電腦對戰嗎？</h3><p>可以，開始時把真人人數設為 1，其餘會由電腦自動操作；設為 0 則是電腦之間自動對戰。</p>
+</main>
+</div>
+<noscript><p style="padding:16px">此遊戲需要啟用瀏覽器的 JavaScript 才能遊玩。</p></noscript>
+<div id="setup"><div>
+<h2 style="margin:0">🎲 大富翁</h2>
+<label>總玩家人數 <select id="nSel"><option>2</option><option selected>3</option><option>4</option></select></label>
+<label>真人人數 <select id="hSel"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<button id="go">開始遊戲</button>
+<small>起始資金 15000，經過起點領 2000</small>
+</div></div>
+<script>
+const CELLS=[["起點","start",0,"#FDF1D8"],["台北車站","prop",4000,"#D9C2F0"],["機會","chance",0,"#BFE0FA"],["高雄","prop",4000,"#BFE3B4"],["稅務局","tax",1000,"#FDF1D8"],["命運","fate",0,"#FFD58A"],["台中","prop",4000,"#BFE3B4"],["前往監獄","jail",0,"#FDF1D8"],["花蓮","prop",3000,"#F9B5CB"],["機會","chance",0,"#BFE0FA"],["墾丁","prop",3000,"#BFE3B4"],["所得稅","tax",2000,"#FDF1D8"],["台南","prop",3000,"#D9C2F0"],["GO","free",0,"#FDF1D8"],["宜蘭","prop",2000,"#D9C2F0"],["命運","fate",0,"#FFD58A"],["機會","chance",0,"#BFE0FA"],["新竹","prop",2000,"#BFE0FA"],["稅務局","tax",1000,"#FDF1D8"],["彰化","prop",2000,"#C6CBF2"],["前往監獄","jail",0,"#FDF1D8"],["屏東","prop",3000,"#BFE3B4"],["命運","fate",0,"#FFD58A"],["台東","prop",3000,"#BFE3B4"],["機會","chance",0,"#BFE0FA"],["嘉義","prop",3000,"#BFE3B4"]];
+const N=26,START=15000,PASS=2000,MAXL=3,MAXR=40;
+const ICON={start:"➡️",chance:"❓",fate:"⭐",jail:"🚓",free:"⬅️GO",tax:"💰"};
+const CHANCE=[["前進到最近的車站。",["station"]],["獲得 1000 元。",["gain",1000]],["支付 1000 元給銀行。",["pay",1000]],["前進三格。",["fwd",3]],["回到起點。",["start"]],["抽一次命運卡。",["fate"]]];
+const FATE=[["意外之財！獲得 2000 元。",["gain",2000]],["不小心跌倒，支付 1000 元。",["pay",1000]],["工作升遷，獲得 1500 元。",["gain",1500]],["出國旅行，前進到機場（高雄）。",["goto",3]],["家裡有事，回到起點。",["start"]],["恭喜中獎！獲得 3000 元。",["gain",3000]]];
+const COLORS=["#e53935","#1e88e5","#43a047","#fb8c00"];
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let players=[],owner={},level={},cur=0,dice=[1,1];
+
+function xy(i){if(i<=7)return[i,0];if(i<=12)return[7,i-7];if(i<=20)return[7-(i-13),6];return[0,6-(i-20)]}
+// ===== 3D 棋盤 / 棋子 / 房子 / 骰子 =====
+// ===== 全 3D 場景：海上浮島棋盤 =====
+const BOARD_SRC="board.jpg";
+const S=1.3,TH=.2;
+const OFF=[[.32,.42],[.32,.12],[-.32,.12],[0,.5]];
+const PIPS={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]};
+const FACEVAL=[3,4,1,6,2,5];
+const NORM={1:[0,1,0],6:[0,-1,0],3:[1,0,0],4:[-1,0,0],2:[0,0,1],5:[0,0,-1]};
+let G=null;
+const cc=i=>{const[x,y]=xy(i);return[(x-3.5)*S,(y-3)*S]};
+function cv2(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c}
+function tx(c){const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+function pipTex(n){
+  const c=cv2(128,128),q=c.getContext("2d");
+  q.fillStyle="#fffdf5";q.fillRect(0,0,128,128);q.strokeStyle="#ddd";q.lineWidth=6;q.strokeRect(0,0,128,128);
+  q.fillStyle=n===1?"#d32f2f":"#222";
+  PIPS[n].forEach(([a,b])=>{q.beginPath();q.arc(26+a*38,26+b*38,n===1?15:11,0,7);q.fill()});
+  return tx(c);
+}
+function labelTex(c){
+  const k=cv2(256,256),q=k.getContext("2d");
+  q.fillStyle=c[3];q.fillRect(0,0,256,256);q.strokeStyle="#0005";q.lineWidth=8;q.strokeRect(4,4,248,248);
+  q.fillStyle="#222";q.textAlign="center";q.font="bold 52px sans-serif";q.fillText(c[0],128,64);
+  q.font="bold 40px sans-serif";
+  q.fillText(c[1]==="prop"?c[2]:c[1]==="tax"?"繳稅"+c[2]:c[1]==="start"?"+"+PASS:"",128,236);
+  return tx(k);
+}
+function titleSprite(){
+  const c=cv2(640,200),q=c.getContext("2d");
+  q.font="900 150px sans-serif";q.textAlign="center";q.textBaseline="middle";
+  q.lineWidth=18;q.strokeStyle="#6b4300";q.lineJoin="round";q.strokeText("大富翁",320,104);
+  q.fillStyle="#ffc61a";q.fillText("大富翁",320,104);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx(c),transparent:true}));s.scale.set(5.4,1.7,1);return s;
+}
+function crown(g,x,y,z){
+  const c=new THREE.Group();c.position.set(x,y,z);g.add(c);
+  mk(c,Cy(.5,.42,.3,12),0xffc61a,0,0,0);
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;mk(c,Co(.11,.34,8),0xffc61a,Math.cos(a)*.42,.3,Math.sin(a)*.42);mk(c,Sp(.07),0xe53935,Math.cos(a)*.42,.5,Math.sin(a)*.42)}
+}
+function hat(g,x,z){
+  const h=new THREE.Group();h.position.set(x,0,z);g.add(h);
+  mk(h,Cy(.85,.85,.08,24),0x1a1a1a,0,.04,0);mk(h,Cy(.5,.52,.8,24),0x1a1a1a,0,.46,0);mk(h,Cy(.53,.53,.16,24),0xd32f2f,0,.2,0);
+  for(let k=0;k<4;k++)mk(h,Cy(.22,.22,.06,16),0xffc400,.9+k*0.01,.03+k*.07,.5);
+  h.traverse(o=>{o.castShadow=true});
+}
+function stack(g,x,z,n){for(let k=0;k<n;k++){const m=mk(g,Cy(.3,.3,.07,20),0xffc400,x,.035+k*.075,z);m.castShadow=true}}
+function init3D(){
+  const bd=$("board");
+  if(typeof THREE==="undefined"){
+    bd.style.background="url("+BOARD_SRC+") center/contain no-repeat #8fd0f5";
+    bd.innerHTML='<div style="position:absolute;top:48px;left:0;right:0;text-align:center;font-size:13px;background:#fffd;color:#222">無法載入 3D 引擎，請連線後重新整理（遊戲仍可進行，位置見左側玩家欄）</div>';return;
+  }
+  const cv=document.createElement("canvas");cv.id="g3d";bd.appendChild(cv);
+  const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,300);
+  sc.background=new THREE.Color(0x8fd0f5);sc.fog=new THREE.Fog(0xbfe6ff,40,130);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x88a9b8,.95));
+  const dl=new THREE.DirectionalLight(0xfff4dd,.8);dl.position.set(8,14,9);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);
+  Object.assign(dl.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:1,far:40});sc.add(dl);
+  G={R,sc,cam,pawns:[],houses:new THREE.Group(),sig:"",roll:null,th:0,ph:.95,zoom:1,focus:null,ticks:[],clouds:[],c:{x:0,y:0,z:0,d:34}};
+  sc.add(G.houses);
+  // 海、浮島、草地
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x2a9fd6,roughness:.25,metalness:.15}));
+  sea.rotation.x=-Math.PI/2;sea.position.y=-2.2;sc.add(sea);
+  const isl=new THREE.Mesh(new THREE.BoxGeometry(11.6,2,10.4),new THREE.MeshStandardMaterial({color:0xcfa46e}));isl.position.y=-1.1;isl.receiveShadow=true;sc.add(isl);
+  const grass=new THREE.Mesh(new THREE.BoxGeometry(11.6,.1,10.4),new THREE.MeshStandardMaterial({color:0x7bbf6a}));grass.position.y=-.05;grass.receiveShadow=true;sc.add(grass);
+  [[-5.4,4.6],[5.4,4.6],[-5.4,-4.6],[5.4,-4.6]].forEach(([x,z])=>{const t=new THREE.Group();palm(t,0,0);t.position.set(x,0,z);t.scale.setScalar(.5);t.traverse(o=>{o.castShadow=true});sc.add(t)});
+  // 26 格立體地磚 + 景點模型
+  CELLS.forEach((c,i)=>{
+    const[x,z]=cc(i),side=new THREE.MeshStandardMaterial({color:c[3]});
+    const t=new THREE.Mesh(new THREE.BoxGeometry(S-.06,TH,S-.06),[side,side,new THREE.MeshBasicMaterial({map:labelTex(c)}),side,side,side]);
+    t.position.set(x,TH/2,z);t.receiveShadow=true;sc.add(t);
+    const sp=SPOT[i]||KIND[c[1]],hd=new THREE.Group(),inner=new THREE.Group();
+    MODELS[sp[0]](inner);hd.add(inner);hd.position.set(x,TH,z-.12);hd.scale.setScalar(.27);hd.traverse(o=>{o.castShadow=true});sc.add(hd);
+    if(inner.userData.tick)G.ticks.push(inner);
+  });
+  // 中央：標題、皇冠、禮帽、金幣
+  const ts=titleSprite();ts.position.set(0,2.5,-2.1);sc.add(ts);crown(sc,0,3.7,-2.1);
+  hat(sc,-2.6,1.7);stack(sc,2.2,-1.2,9);stack(sc,2.6,-.8,6);stack(sc,-2.3,-1.2,7);stack(sc,2.5,1.8,4);
+  const bag=new THREE.Group();MODELS.tax(bag);bag.position.set(2.3,0,1.2);bag.scale.setScalar(.45);bag.traverse(o=>{o.castShadow=true});sc.add(bag);
+  // 雲與太陽
+  for(let i=0;i<11;i++){
+    const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
+    for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(1+Math.random()*.9,12,10),m);s.position.set(k*1.3-2,Math.random()*.5,Math.random()*.8);s.scale.y=.7;g.add(s)}
+    const a=Math.random()*6.28,r=16+Math.random()*26;g.position.set(Math.cos(a)*r,5+Math.random()*7,Math.sin(a)*r-8);g.userData.sp=.15+Math.random()*.25;sc.add(g);G.clouds.push(g);
+  }
+  const sun=new THREE.Mesh(new THREE.SphereGeometry(4,24,16),new THREE.MeshBasicMaterial({color:0xfff3a0}));sun.position.set(-40,28,-70);sc.add(sun);
+  // 棋子、光圈、骰子
+  players.forEach((p,k)=>{
+    const g=new THREE.Group();mk(g,Cy(.12,.24,.55,16),p.color,0,.28,0);mk(g,Sp(.18),p.color,0,.72,0);
+    g.traverse(o=>{o.castShadow=true});const[x,z]=cc(p.pos);g.position.set(x+OFF[k][0],TH,z+OFF[k][1]);
+    g.userData={tx:g.position.x,tz:g.position.z};sc.add(g);G.pawns.push(g);
+  });
+  G.ring=new THREE.Mesh(new THREE.RingGeometry(.5,.6,40),new THREE.MeshBasicMaterial({color:0xffee00,side:THREE.DoubleSide}));
+  G.ring.rotation.x=-Math.PI/2;G.ring.position.y=TH+.02;sc.add(G.ring);
+  G.dice=[0,1].map(()=>{const d=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.8),FACEVAL.map(v=>new THREE.MeshStandardMaterial({map:pipTex(v),roughness:.4})));d.castShadow=true;d.visible=false;sc.add(d);return d});
+  // 視角操作
+  let drag=false,lx=0,ly=0;
+  cv.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener("pointerup",()=>{drag=false});
+  cv.addEventListener("pointermove",e=>{if(!drag)return;G.th-=(e.clientX-lx)*.006;G.ph=Math.min(1.4,Math.max(.2,G.ph-(e.clientY-ly)*.006));lx=e.clientX;ly=e.clientY});
+  cv.addEventListener("wheel",e=>{e.preventDefault();G.zoom=Math.min(1.6,Math.max(.45,G.zoom*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
+  $("rv").onclick=()=>{G.th=0;G.ph=.95;G.zoom=1};
+  const fit=()=>{const w=bd.clientWidth,h=bd.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  new ResizeObserver(fit).observe(bd);fit();
+  let last=performance.now();
+  (function f(now){
+    requestAnimationFrame(f);const dt=Math.min(.05,(now-last)/1000);last=now;
+    G.pawns.forEach(g=>{const u=g.userData,dx=u.tx-g.position.x,dz=u.tz-g.position.z,k=Math.min(1,dt*9);
+      g.position.x+=dx*k;g.position.z+=dz*k;g.position.y=TH+Math.min(.5,Math.hypot(dx,dz)*1.6)});
+    const cp=G.pawns[cur];if(cp){G.ring.position.x=cp.userData.tx;G.ring.position.z=cp.userData.tz;G.ring.scale.setScalar(1+.12*Math.sin(now/180))}
+    G.ticks.forEach(g=>g.userData.tick(now/1000,dt));
+    G.clouds.forEach(c=>{c.position.x+=dt*c.userData.sp;if(c.position.x>45)c.position.x=-45});
+    if(G.roll){
+      const r=G.roll,k=Math.min(1,(now-r.t0)/r.dur),e=1-Math.pow(1-k,3);
+      G.dice.forEach(d=>{const u=d.userData;
+        d.quaternion.setFromAxisAngle(u.axis,u.th0*(1-e)).multiply(u.fq);
+        d.position.set(u.from.x+(u.to.x-u.from.x)*e,.4+Math.abs(Math.sin(k*Math.PI*3))*(1-k)*2,u.from.z+(u.to.z-u.from.z)*e)});
+      if(k>=1){G.roll=null;r.res()}
+    }
+    // 攝影機：平時俯瞰整座島，落在景點時飛近特寫
+    const C=G.c,fo=G.focus,asp=cam.aspect||1,k=Math.min(1,dt*3.2);
+    const tX=fo?fo.x:0,tY=fo?.7:0,tZ=fo?fo.z:0,tD=fo?5.4:Math.max(12,16.5/asp)*G.zoom;
+    C.x+=(tX-C.x)*k;C.y+=(tY-C.y)*k;C.z+=(tZ-C.z)*k;C.d+=(tD-C.d)*k;
+    cam.position.set(C.x+C.d*Math.sin(G.ph)*Math.sin(G.th),C.y+C.d*Math.cos(G.ph),C.z+C.d*Math.sin(G.ph)*Math.cos(G.th));
+    cam.lookAt(C.x,C.y,C.z);R.render(sc,cam);
+  })(last);
+}
+function roll3D(vals){
+  return new Promise(res=>{
+    if(!G){res();return}
+    G.dice.forEach((d,i)=>{
+      const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...NORM[vals[i]]),new THREE.Vector3(0,1,0));
+      const yaw=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.random()*6.28);
+      d.userData={fq:yaw.multiply(q),axis:new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),
+        th0:(5+Math.random()*3)*Math.PI,from:{x:-8,z:6+i*.8},to:{x:i?.9:-.9,z:i?-.1:.6}};
+      d.visible=true;
+    });
+    G.roll={t0:performance.now(),dur:1500,res};
+  });
+}
+function sync3D(){
+  if(!G)return;
+  players.forEach((p,k)=>{const g=G.pawns[k];g.visible=p.alive;const[x,z]=cc(p.pos);g.userData.tx=x+OFF[k][0];g.userData.tz=z+OFF[k][1]});
+  const sig=Object.keys(owner).map(k=>k+":"+players.indexOf(owner[k])+":"+level[k]).join(",");
+  if(sig===G.sig)return;G.sig=sig;
+  while(G.houses.children.length)G.houses.remove(G.houses.children[0]);
+  Object.keys(owner).forEach(k=>{
+    const[x,z]=cc(+k),h=new THREE.Group(),col=owner[k].color,L=level[k];
+    for(let l=0;l<=L;l++){const b=mk(h,Bx(.55-l*.06,.22,.4-l*.04),col,0,.11+l*.22,0);b.castShadow=true}
+    const r=mk(h,Co(.36,.25,4),0xffffff,0,.22*(L+1)+.12,0);r.rotation.y=Math.PI/4;r.castShadow=true;
+    h.position.set(x-.32,TH,z+.42);h.scale.setScalar(.85);G.houses.add(h);
+    const st=mk(G.houses,Bx(S-.2,.05,.08),col,x,TH+.025,z+S/2-.1);
+  });
+}
+function build(){init3D()}
+function render(){
+  sync3D();
+  $("dice").textContent="🎲 "+dice[0]+"  🎲 "+dice[1];
+  $("players").innerHTML=players.map((p,i)=>'<div class="pl'+(i===cur?" me":"")+(p.alive?"":" dead")+'" style="border-color:'+p.color+'"><b>'+p.name+'</b><br>💵 '+p.money+"　🏠 "+Object.values(owner).filter(o=>o===p).length+"<br>📍 "+CELLS[p.pos][0]+"</div>").join("");
+}
+function log(s){const l=$("log");l.innerHTML+=s+"<br>";l.scrollTop=l.scrollHeight}
+function msg(s){$("msg").textContent=s}
+function ask(opts){ // 顯示按鈕，回傳被按下的值
+  return new Promise(res=>{
+    const a=$("actions");a.innerHTML="";
+    opts.forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{a.innerHTML="";res(v)};a.appendChild(b)});
+  });
+}
+function rent(i){return Math.round(CELLS[i][2]*0.3*(1+0.6*level[i])/100)*100}
+function assets(p){let t=p.money;for(const k in owner)if(owner[k]===p)t+=CELLS[k][2]+level[k]*(CELLS[k][2]>>1);return t}
+function pay(p,a,to){p.money-=a;if(to)to.money+=a;if(p.money<0){p.alive=false;log("💥 "+p.name+" 破產了！");for(const k in owner)if(owner[k]===p){delete owner[k];delete level[k]}}}
+async function move(p,n){
+  for(let s=0;s<n;s++){p.pos=(p.pos+1)%N;if(p.pos===0){p.money+=PASS;log(p.name+" 經過起點，領 "+PASS+" 元")}render();await sleep(170)}
+}
+async function card(p,kind){
+  const[t,e]=(kind==="chance"?CHANCE:FATE)[Math.floor(Math.random()*6)];
+  const title=kind==="chance"?"機會":"命運";
+  await cardAnim(kind,title,t,p.ai);msg("【"+title+"】"+t);log("【"+title+"】"+t);
+  if(e[0]==="gain")p.money+=e[1];
+  else if(e[0]==="pay")pay(p,e[1]);
+  else if(e[0]==="fwd"){await move(p,e[1]);await land(p)}
+  else if(e[0]==="station"){await move(p,((1-p.pos+N)%N)||N);await land(p)}
+  else if(e[0]==="goto"){await move(p,((e[1]-p.pos+N)%N)||N);await land(p)}
+  else if(e[0]==="start"){p.pos=0;p.money+=PASS}
+  else if(e[0]==="fate")await card(p,"fate");
+}
+async function land(p){
+  const i=p.pos,[n,k,v]=CELLS[i];render();await show3D(i,p);
+  if(k==="prop"){
+    if(!(i in owner)){
+      if(p.money>=v){
+        const yes=p.ai?p.money-v>=2500:await ask([["購買 "+n+"（"+v+"）",true],["不買",false]]);
+        if(yes){p.money-=v;owner[i]=p;level[i]=0;log(p.name+" 買下「"+n+"」")}
+      }else msg("現金不足，無法購買")
+    }else if(owner[i]===p){
+      const c=v>>1;
+      if(level[i]<MAXL&&p.money>=c){
+        const yes=p.ai?p.money-c>=2500:await ask([["升級 "+n+"（"+c+"）",true],["不升級",false]]);
+        if(yes){p.money-=c;level[i]++;log(p.name+" 把「"+n+"」升到 "+level[i]+" 級")}
+      }
+    }else{const r=rent(i);msg("付租金 "+r+" 給 "+owner[i].name);log(p.name+" 付租金 "+r+" 給 "+owner[i].name);pay(p,r,owner[i]);await sleep(900)}
+  }else if(k==="tax"){msg("繳稅 "+v);log(p.name+" 繳稅 "+v);pay(p,v);await sleep(800)}
+  else if(k==="jail"){p.skip=1;msg("被送進監獄，下回合停留");log(p.name+" 進監獄");await sleep(900)}
+  else if(k==="chance"||k==="fate")await card(p,k);
+  render();
+}
+async function turn(p){
+  render();msg("輪到 "+p.name);
+  if(p.skip>0){p.skip--;msg(p.name+" 在監獄，停留一回合");log(p.name+" 停留一回合");await sleep(1000);return}
+  if(p.ai)await sleep(700);else await ask([["🎲 擲骰子",1]]);
+  dice=[1+Math.random()*6|0,1+Math.random()*6|0];await roll3D(dice);render();
+  log(p.name+" 擲出 "+dice[0]+"+"+dice[1]+"="+(dice[0]+dice[1]));
+  await move(p,dice[0]+dice[1]);
+  await land(p);
+  if(!p.ai&&p.alive){await ask([["結束回合",1]])}
+}
+async function main(n,h){
+  for(let i=0;i<n;i++)players.push({name:(i<h?"玩家":"電腦")+(i+1),ai:i>=h,color:COLORS[i],money:START,pos:0,skip:0,alive:true});
+  build();render();log("遊戲開始！");
+  let rounds=0;
+  while(true){
+    const alive=players.filter(p=>p.alive);
+    if(alive.length===1||rounds>=MAXR){
+      const best=alive.reduce((a,b)=>assets(b)>assets(a)?b:a);
+      msg("🏆 "+best.name+" 獲勝！");
+      log(rounds>=MAXR?"已達 "+MAXR+" 輪，依總資產結算："+alive.map(p=>p.name+" "+assets(p)).join("、"):best.name+" 是最後的贏家");
+      await ask([["再玩一次",1]]);location.reload();return;
+    }
+    const p=players[cur];
+    if(p.alive)await turn(p);
+    cur=(cur+1)%players.length;
+    if(cur===0)rounds++;
+  }
+}
+// ===== 景點 3D 模型 =====
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6});
+const mk=(g,geo,c,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);g.add(m);return m};
+const Bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Cy=(a,b,h,s=24)=>new THREE.CylinderGeometry(a,b,h,s),Sp=r=>new THREE.SphereGeometry(r,20,16),Co=(r,h,s=24)=>new THREE.ConeGeometry(r,h,s),To=(r,t)=>new THREE.TorusGeometry(r,t,10,48);
+function sign(g,txt,fg,bg,x,y,z,w,h){
+  const c=document.createElement("canvas");c.width=c.height=128;const q=c.getContext("2d");
+  q.fillStyle=bg;q.fillRect(0,0,128,128);q.fillStyle=fg;q.font="bold "+(txt.length>1?60:96)+"px sans-serif";q.textAlign="center";q.textBaseline="middle";q.fillText(txt,64,68);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));
+  m.position.set(x,y,z);g.add(m);return m;
+}
+function palm(g,x,z){
+  const t=mk(g,Cy(.08,.14,2.2,8),0x8d6e63,x,1.1,z);t.rotation.z=.15;
+  const top=new THREE.Group();top.position.set(x+.16,2.2,z);g.add(top);
+  for(let i=0;i<6;i++){const a=new THREE.Group();a.rotation.y=i*Math.PI/3;top.add(a);const l=mk(a,Bx(1.1,.04,.28),0x2e9e4f,.55,0,0);l.rotation.z=-.4}
+  mk(top,Sp(.12),0x5d4037,0,-.1,.1);
+}
+function temple(g,c1,c2){
+  mk(g,Bx(2.4,.3,1.8),0xbdbdbd,0,.15,0);mk(g,Bx(1.7,.9,1.2),c1,0,.75,0);
+  const r1=mk(g,Co(1.5,.6,4),c2,0,1.5,0);r1.rotation.y=Math.PI/4;r1.scale.z=.75;
+  mk(g,Bx(1,.6,.8),c1,0,1.95,0);
+  const r2=mk(g,Co(1.05,.55,4),c2,0,2.5,0);r2.rotation.y=Math.PI/4;r2.scale.z=.8;
+  mk(g,Sp(.1),0xffd54f,0,2.85,0);
+}
+const MODELS={
+  start(g){mk(g,Cy(.04,.04,3,8),0x999999,0,1.5,0);sign(g,"起點","#fff","#d32f2f",.7,2.5,0,1.3,.8);mk(g,Cy(.5,.5,.1),0x66bb6a,0,0,0)},
+  free(g){mk(g,Bx(1.8,.6,.3),0xd32f2f,-.3,1,0);const c=mk(g,Co(.55,.9,3),0xd32f2f,.9,1,0);c.rotation.z=-Math.PI/2;sign(g,"GO","#222","#fdf1d8",-.3,1,.16,1.2,.5)},
+  chance(g){const c=mk(g,Bx(1.8,2.6,.1),0x2979ff,0,1.6,0);sign(g,"?","#fff","#2979ff",0,1.6,.06,1.4,1.4);g.userData.tick=t=>{g.position.y=Math.sin(t*2)*.1}},
+  fate(g){mk(g,Bx(1.8,2.6,.1),0xff9800,0,1.6,0);sign(g,"★","#fff59d","#ff9800",0,1.6,.06,1.4,1.4);g.userData.tick=t=>{g.position.y=Math.sin(t*2)*.1}},
+  tax(g){const b=mk(g,Sp(1),0xb8860b,0,1,0);b.scale.y=.9;mk(g,Cy(.35,.55,.5),0xb8860b,0,2,0);mk(g,To(.4,.07),0x6d4c41,0,1.9,0).rotation.x=Math.PI/2;sign(g,"$","#fff8e1","#b8860b",0,1,1,.8,.8)},
+  jail(g){mk(g,Bx(2.4,.15,.9),0x757575,0,.1,0);mk(g,Bx(2.4,.15,.9),0x757575,0,2.4,0);for(let i=0;i<7;i++)mk(g,Cy(.06,.06,2.3,8),0x424242,-1.05+i*.35,1.25,.3)},
+  tower(g){mk(g,Bx(1.4,.5,1.4),0x78909c,0,.25,0);for(let k=0;k<8;k++){const s=mk(g,Cy(.62,.5,.42,4),0x4db6ac,0,.7+k*.4,0);s.rotation.y=Math.PI/4;mk(g,Bx(.9,.04,.9),0x00695c,0,.5+k*.4,0)}
+    const t=mk(g,Cy(.3,.45,.4,4),0x4db6ac,0,3.9,0);t.rotation.y=Math.PI/4;mk(g,Cy(.02,.07,1.3,6),0xcfd8dc,0,4.75,0)},
+  ferris(g){
+    const w=new THREE.Group();w.position.y=2.4;g.add(w);const R=1.8,pv=[];
+    [-.2,.2].forEach(z=>{const o=mk(w,To(R,.05),0xeceff1,0,0,z);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const s=mk(w,Bx(R,.035,.035),0xeceff1,Math.cos(a)*R/2,Math.sin(a)*R/2,z);s.rotation.z=a}});
+    const cs=[0xff5252,0xffb300,0x42a5f5,0x66bb6a,0xab47bc,0x26c6da];
+    for(let i=0;i<12;i++){const a=i/12*Math.PI*2,p=new THREE.Object3D();p.position.set(Math.cos(a)*R,Math.sin(a)*R,0);w.add(p);mk(p,Bx(.38,.3,.36),cs[i%6],0,-.28,0);pv.push(p)}
+    [.2,-.2].forEach(z=>[1,-1].forEach(s=>{const l=mk(g,Bx(.09,2.8,.09),0xd8343a,s*.7,1.2,z);l.rotation.z=s*.5}));
+    mk(g,Cy(.12,.12,.6,10),0xd8343a,0,2.4,0).rotation.x=Math.PI/2;
+    g.userData.tick=(t,dt)=>{w.rotation.z-=dt*.5;pv.forEach(p=>p.rotation.z=-w.rotation.z)}},
+  dome(g){mk(g,Bx(2.8,1,1.4),0xf5e6c8,0,.5,0);mk(g,Bx(.9,1.4,1.1),0xf5e6c8,0,1.2,0);const d=mk(g,Sp(.62),0x2e8b7a,0,1.9,0);d.scale.y=.85;mk(g,Cy(.04,.04,.5,6),0xffd54f,0,2.7,0);
+    for(let i=0;i<5;i++)mk(g,Cy(.07,.07,.9,10),0xffffff,-1+i*.5,.5,.8);
+    [-1,1].forEach(s=>{mk(g,Bx(.6,1.5,.9),0xf5e6c8,s*1.5,.75,0);mk(g,Co(.55,.5,4),0xb5651d,s*1.5,1.75,0).rotation.y=Math.PI/4})},
+  lotus(g){mk(g,Cy(1.6,1.6,.06),0x388e3c,0,.03,0);
+    [[8,.55,0xf48fb1,.9],[6,.35,0xf8bbd0,.7]].forEach(([n,r,c,l])=>{for(let i=0;i<n;i++){const a=new THREE.Group();a.rotation.y=i*Math.PI*2/n;g.add(a);const p=mk(a,Sp(.5),c,r,.7,0);p.scale.set(.18,l,.45);p.rotation.z=-.3}});
+    mk(g,Sp(.22),0xffeb3b,0,.5,0)},
+  lighthouse(g){mk(g,Cy(.35,.55,2.3),0xffffff,-.9,1.15,0);mk(g,Cy(.4,.45,.3),0xd32f2f,-.9,1.2,0);mk(g,Cy(.4,.4,.3),0xfff176,-.9,2.45,0);mk(g,Co(.5,.5),0xd32f2f,-.9,2.85,0);palm(g,.9,.2);mk(g,Cy(2,2,.08),0xf1d9a5,0,.03,0)},
+  palmbeach(g){mk(g,Cy(2.1,2.1,.06),0x4fc3f7,0,.02,0);mk(g,Cy(1.2,1.2,.1),0xf1d9a5,-.2,.06,0);palm(g,-.6,0);palm(g,.3,.5);mk(g,Sp(.35),0xffca28,1.2,3,-.8)},
+  temple1(g){temple(g,0xc62828,0x37474f)},temple2(g){temple(g,0xb71c1c,0x1b5e20)},
+  spring(g){mk(g,Cy(1.4,1.4,.25),0x4fc3f7,0,.12,0);mk(g,To(1.4,.14),0x9e9e9e,0,.2,0).rotation.x=Math.PI/2;const st=[];
+    for(let i=0;i<5;i++){const m=new THREE.Mesh(Sp(.28),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));g.add(m);st.push(m)}
+    g.userData.tick=t=>st.forEach((m,i)=>{const k=(t*.5+i/5)%1;m.position.set(Math.sin(i*2)*.5,.4+k*2.2,Math.cos(i*3)*.4);m.scale.setScalar(.6+k*.9);m.material.opacity=.6*(1-k)})},
+  windmill(g){mk(g,Cy(.35,.6,2.4),0xfafafa,0,1.2,0);mk(g,Co(.5,.6),0xd32f2f,0,2.7,0);mk(g,Cy(1.7,1.7,.06),0x7cb342,0,.03,0);
+    const b=new THREE.Group();b.position.set(0,2.2,.5);g.add(b);for(let k=0;k<4;k++){const p=new THREE.Group();p.rotation.z=k*Math.PI/2;b.add(p);mk(p,Bx(.2,1.5,.04),0xfff3e0,0,.85,0)}
+    g.userData.tick=(t,dt)=>{b.rotation.z-=dt*1.2}},
+  mountain(g){mk(g,Co(1.3,2.6,6),0x558b2f,-.5,1.3,0);mk(g,Co(.5,.9,6),0xffffff,-.5,2.15,0);mk(g,Co(1,1.9,6),0x689f38,.9,.95,.2);mk(g,Cy(2.1,2.1,.05),0x8bc34a,0,.02,0)},
+  chicken(g){const b=mk(g,Sp(.8),0xfafafa,0,.9,0);b.scale.set(1,.85,1.2);mk(g,Sp(.34),0xfafafa,0,1.65,.75);const k=mk(g,Co(.1,.3,8),0xff9800,0,1.6,1.1);k.rotation.x=Math.PI/2;
+    [-.08,0,.08].forEach((x,i)=>mk(g,Sp(.1),0xe53935,x*1.6,1.98-Math.abs(x),.75));mk(g,Sp(.05),0x000000,.15,1.72,1.02);mk(g,Sp(.05),0x000000,-.15,1.72,1.02);
+    const t=mk(g,Sp(.4),0xeeeeee,0,1.2,-.9);t.scale.set(.5,1,.6);[-.25,.25].forEach(x=>mk(g,Cy(.04,.04,.55,6),0xff9800,x,.28,.1));mk(g,Cy(1.4,1.4,.05),0x9ccc65,0,.02,0)}
+};
+const SPOT={1:["tower","台北101","台北的地標，高 508 公尺。"],3:["ferris","高雄摩天輪","高雄港邊的地標，夜景很美。"],6:["dome","台中圓頂古蹟","台中的古典圓頂建築。"],8:["lotus","花蓮蓮花","花蓮的池塘與蓮花。"],10:["lighthouse","墾丁燈塔與棕櫚","南國海岸的燈塔。"],12:["temple1","台南古蹟","台南的紅色古蹟廟宇。"],14:["spring","宜蘭溫泉","熱氣蒸騰的宜蘭溫泉。"],17:["windmill","新竹風車","新竹的風與風車。"],19:["temple2","彰化古廟","彰化的傳統廟宇建築。"],21:["palmbeach","屏東海岸","陽光、沙灘與椰子樹。"],23:["mountain","台東山脈","台東的山與稻田。"],25:["chicken","嘉義火雞肉飯之鄉","嘉義的美食地標。"]};
+const KIND={start:["start","起點","經過起點領 2000 元。"],free:["free","GO","一般格，無事件。"],chance:["chance","機會","抽一張機會卡。"],fate:["fate","命運","抽一張命運卡。"],tax:["tax","繳稅","向稅務局繳稅。"],jail:["jail","前往監獄","停留一回合。"]};
+async function cardAnim(kind,title,text,ai){
+  const col=kind==="chance"?"#2979ff":"#ff9800";
+  const m=$("m3"),w=$("cdw"),top=$("cdTop");
+  m.style.setProperty("--cc",col);
+  $("mt").textContent=title+"卡";$("ms").textContent="";
+  $("cdBack").textContent=kind==="chance"?"?":"★";$("cdTitle").textContent=title;$("cdText").textContent=text;
+  top.className="cd";w.className="cdw";$("mok").style.visibility="hidden";
+  $("cardArea").style.display="flex";m.style.display="block";
+  await sleep(150);w.classList.add("shuf");await sleep(1600);
+  w.classList.remove("shuf");top.classList.add("pull");await sleep(650);
+  top.classList.add("sq");await sleep(340);top.classList.add("shown");top.classList.remove("sq");await sleep(450);
+  $("mok").style.visibility="visible";
+  await new Promise(res=>{if(ai)setTimeout(res,1700);else $("mok").onclick=res});
+  m.style.display="none";$("cardArea").style.display="none";
+}
+async function show3D(i,p){
+  if(!G||!$("t3d").checked)return;
+  const c=CELLS[i],sp=SPOT[i]||KIND[c[1]];if(!sp||c[1]==="chance"||c[1]==="fate")return;
+  const[x,z]=cc(i);G.focus={x,z};
+  msg(c[0]+(sp[1]!==c[0]?"・"+sp[1]:"")+"：" +sp[2]);
+  if(p.ai)await sleep(1800);else await ask([["繼續",1]]);
+  G.focus=null;
+}
+$("go").onclick=()=>{const n=+$("nSel").value,h=Math.min(+$("hSel").value,n);$("setup").remove();main(n,h)};
+</script>
+</body>
+</html>

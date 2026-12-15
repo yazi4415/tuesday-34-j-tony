@@ -1,0 +1,13 @@
+# Render Blueprint：在 Render 選 New → Blueprint，指向這個 GitHub repo 即可自動建立
+services:
+  - type: web
+    name: taiwan-monopoly
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # 遊戲進度存在記憶體裡，所以只能開 1 個 worker（用 threads 處理同時連線）
+    startCommand: gunicorn app:app --workers 1 --threads 8 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
